@@ -1,0 +1,17 @@
+
+{
+  "name": "isabera-ai",
+  "version": "1.0.0",
+  "description": "ISABERA AI Chatbot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "dotenv": "^16.4.7"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
