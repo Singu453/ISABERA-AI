@@ -1,1 +1,73 @@
 
+const express = require("express");
+
+const app = express();
+
+app.use(express.json());
+app.use(express.static(__dirname));
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    const message = req.body.message;
+
+    if (!message) {
+      return res.status(400).json({
+        error: "Andika ujumbe kwanza."
+      });
+    }
+
+    const apiKey = process.env.OPENAI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "API key haijawekwa."
+      });
+    }
+
+    const response = await fetch(
+      "https://api.openai.com/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          messages: [
+            {
+              role: "system",
+              content: "Wewe ni ISABERA AI, rafiki mwenye uchangamfu. Jibu kwa Kiswahili au Kiingereza."
+            },
+            {
+              role: "user",
+              content: message
+            }
+          ]
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error("AI service error");
+    }
+
+    res.json({
+      reply: data.choices[0].message.content
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Samahani, kuna tatizo la AI."
+    });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log("ISABERA AI is running!");
+});
+
